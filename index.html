@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Dou Mbojo: Penjaga Nusantara (IPAS Kelas 6)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Sintetis tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #31102f 50%, #4c0519 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Pola Ornamen Tenun Tembe Nggoli Bima (CSS Pattern) */
+        .pattern-tembe {
+            background-color: #7f1d1d;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.12) 0px, rgba(251, 191, 36, 0.12) 4px, transparent 4px, transparent 12px),
+                repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.12) 0px, rgba(251, 191, 36, 0.12) 4px, transparent 4px, transparent 12px);
+        }
+
+        .border-emas-bima {
+            border: 3px solid #f59e0b;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Tombol Game 3D */
+        .btn-game {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 #92400e;
+        }
+        .btn-game:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #92400e;
+        }
+        .btn-game:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #92400e;
+        }
+
+        .btn-choice {
+            transition: all 0.2s ease;
+            border-bottom: 4px solid rgba(0, 0, 0, 0.3);
+        }
+        .btn-choice:hover:not(:disabled) {
+            transform: scale(1.01);
+            filter: brightness(1.08);
+        }
+        .btn-choice:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        /* Animasi Karakter & Mengambang */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5">
+
+    <!-- HEADER STATUS BAR -->
+    <header id="game-header" class="w-full max-w-4xl bg-slate-900/90 backdrop-blur-md rounded-2xl p-3 sm:px-6 border-2 border-amber-500/60 shadow-xl flex flex-wrap items-center justify-between gap-3 z-20">
+        <div class="flex items-center gap-3">
+            <!-- Lambang Uma Lengge / Mahkota Bima SVG -->
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-red-700 flex items-center justify-center shadow-inner border border-amber-200">
+                <svg class="w-7 h-7 text-white" viewBox="0 0 64 64" fill="currentColor">
+                    <!-- Atap Uma Lengge Khas Bima -->
+                    <path d="M32 4 L12 40 L52 40 Z" fill="#fef08a"/>
+                    <rect x="18" y="40" width="28" height="14" rx="2" fill="#f59e0b"/>
+                    <rect x="27" y="44" width="10" height="10" fill="#7f1d1d"/>
+                    <path d="M14 54 L14 60 M50 54 L50 60" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-bold text-amber-300 leading-tight tracking-wide">PETUALANGAN DOU MBOJO</h1>
+                <p class="text-xs text-slate-300">SDN Sari Kalampa • IPAS Kelas VI</p>
+            </div>
+        </div>
+
+        <!-- Status Pemain -->
+        <div class="flex items-center gap-2 sm:gap-4">
+            <!-- Nyawa / Semangat -->
+            <div class="bg-slate-800 px-3 py-1.5 rounded-xl border border-rose-500/40 flex items-center gap-1.5" title="Energi Maja Labo Dahu">
+                <i class="fas fa-heart text-rose-500 animate-pulse"></i>
+                <span id="stat-lives" class="font-game font-bold text-sm sm:text-base text-rose-200">3</span>
+            </div>
+
+            <!-- Skor Poin -->
+            <div class="bg-slate-800 px-3 py-1.5 rounded-xl border border-amber-500/40 flex items-center gap-1.5" title="Poin Pengetahuan">
+                <i class="fas fa-star text-amber-400"></i>
+                <span id="stat-score" class="font-game font-bold text-sm sm:text-base text-amber-300">0</span>
+            </div>
+
+            <!-- Tombol Suara -->
+            <button id="btn-sound" onclick="toggleSound()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 w-9 h-9 rounded-xl border border-slate-600 flex items-center justify-center transition" title="Aktifkan/Matikan Suara">
+                <i id="icon-sound" class="fas fa-volume-up"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN STAGE CONTAINER -->
+    <main class="w-full max-w-4xl my-4 flex-grow flex flex-col justify-center">
+
+        <!-- 1. LAYAR PEMBUKA (START SCREEN) -->
+        <section id="screen-start" class="pattern-tembe border-emas-bima rounded-3xl p-6 sm:p-10 text-center shadow-2xl animate-pop relative overflow-hidden">
+            <div class="inline-block bg-amber-500/20 border border-amber-400 text-amber-200 text-xs sm:text-sm font-semibold px-4 py-1.5 rounded-full mb-4">
+                ✨ Misi Edukasi Budaya & Alam Dana Mbojo ✨
+            </div>
+
+            <!-- Ilustrasi SVG Karakter Penjelajah Bima (Memakai Rimpu / Sambolo) -->
+            <div class="w-28 h-28 sm:w-32 sm:h-32 mx-auto mb-4 bg-gradient-to-b from-amber-400/20 to-red-950/60 rounded-full p-2 border-2 border-amber-400 flex items-center justify-center animate-float shadow-lg">
+                <svg viewBox="0 0 100 100" class="w-24 h-24">
+                    <!-- Sambolo (Ikat Kepala Khas Bima) -->
+                    <path d="M22 38 Q50 12 78 38 L74 46 Q50 28 26 46 Z" fill="#dc2626" stroke="#fbbf24" stroke-width="2.5"/>
+                    <polygon points="50,15 42,28 58,28" fill="#fbbf24"/>
+                    <!-- Wajah -->
+                    <circle cx="50" cy="52" r="20" fill="#fed7aa"/>
+                    <!-- Mata -->
+                    <circle cx="43" cy="50" r="2.8" fill="#1e293b"/>
+                    <circle cx="57" cy="50" r="2.8" fill="#1e293b"/>
+                    <!-- Senyum -->
+                    <path d="M43 58 Q50 65 57 58" stroke="#9a3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <!-- Baju Adat Bima & Tembe Nggoli -->
+                    <path d="M26 74 Q50 66 74 74 L80 95 L20 95 Z" fill="#b91c1c"/>
+                    <path d="M35 72 L50 85 L65 72" fill="none" stroke="#fbbf24" stroke-width="3"/>
+                </svg>
+            </div>
+
+            <h2 class="text-2xl sm:text-4xl font-bold text-white mb-2 drop-shadow">
+                Penjelajah Cilik <span class="text-amber-400">Dana Mbojo</span>
+            </h2>
+            <p class="text-amber-100/90 text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+                Selamat datang, Ksatria Muda! Jelajahi 4 pos bersejarah dan bentang alam Bima untuk menguji pengetahuanmu tentang <b>Sistem Gerak</b>, <b>Sejarah Kemerdekaan</b>, <b>Geografi Benua</b>, dan <b>Warisan Budaya</b>!
+            </p>
+
+            <!-- Input Nama Siswa -->
+            <div class="max-w-sm mx-auto mb-6">
+                <label for="player-name" class="block text-left text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1.5 ml-1">
+                    Nama Penjelajah:
+                </label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-amber-400">
+                        <i class="fas fa-user-astronaut"></i>
+                    </span>
+                    <input type="text" id="player-name" maxlength="20" placeholder="Ketik namamu di sini..." 
+                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900/90 border-2 border-amber-500/60 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 font-medium">
+                </div>
+                <p id="name-warning" class="text-rose-300 text-xs mt-1.5 hidden text-left ml-1">
+                    <i class="fas fa-exclamation-circle"></i> Silakan masukkan namamu terlebih dahulu!
+                </p>
+            </div>
+
+            <button onclick="startGame()" class="btn-game bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-game font-bold text-lg sm:text-xl px-8 py-3.5 rounded-2xl inline-flex items-center gap-3 cursor-pointer">
+                <i class="fas fa-compass"></i> MULAI PETUALANGAN
+            </button>
+        </section>
+
+        <!-- 2. LAYAR PETA BIMA (WORLD MAP) -->
+        <section id="screen-map" class="hidden bg-slate-900/90 backdrop-blur-md border-emas-bima rounded-3xl p-5 sm:p-7 shadow-2xl animate-pop">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 border-b border-slate-700 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Peta Eksplorasi Bima</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white">Halo, <span id="display-name" class="text-amber-300">Penjelajah</span>! Pilih Pos Misi:</h2>
+                </div>
+                <div class="text-xs sm:text-sm bg-amber-500/10 border border-amber-500/40 px-3 py-1.5 rounded-xl text-amber-200">
+                    Progres Pos: <strong id="map-progress" class="text-amber-400">0 / 4</strong> Selesai
+                </div>
+            </div>
+
+            <!-- Grid 4 Pos Bima -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="stages-grid">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Tombol Lihat Sertifikat jika semua pos selesai -->
+            <div id="finish-banner" class="hidden mt-6 bg-gradient-to-r from-emerald-900/90 to-teal-900/90 border-2 border-emerald-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 text-center sm:text-left">
+                    <div class="text-3xl">🏆</div>
+                    <div>
+                        <h3 class="font-bold text-emerald-300 text-lg">Semua 30 Misi Bima Telah Ditaklukkan!</h3>
+                        <p class="text-xs sm:text-sm text-emerald-100">Lihat rapor pencapaian AKM IPAS (Skor Maksimal 48) & gelar kehormatanmu.</p>
+                    </div>
+                </div>
+                <button onclick="showFinalResult()" class="btn-game bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-game font-bold px-5 py-2.5 rounded-xl whitespace-nowrap cursor-pointer">
+                    Lihat Hasil Akhir <i class="fas fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. LAYAR TANTANGAN / KUIS POS (STAGE PLAY) -->
+        <section id="screen-play" class="hidden bg-slate-900/95 backdrop-blur-md border-emas-bima rounded-3xl p-4 sm:p-7 shadow-2xl animate-pop">
+            <!-- Header Pos -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-700">
+                <button onclick="returnToMap()" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-600 flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fas fa-map-marked-alt text-amber-400"></i> Peta Bima
+                </button>
+                <div class="text-center">
+                    <span id="play-stage-badge" class="text-xs font-bold uppercase tracking-wider text-amber-400 block">POS 1</span>
+                    <h3 id="play-stage-title" class="font-bold text-base sm:text-lg text-white">Judul Pos</h3>
+                </div>
+                <div class="bg-amber-500/20 border border-amber-500/50 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold text-amber-300">
+                    Soal <span id="play-q-num">1</span>/<span id="play-q-total">8</span>
+                </div>
+            </div>
+
+            <!-- Kotak Stimulus Cerita Lokal Bima + Materi AKM -->
+            <div class="bg-gradient-to-br from-amber-950/60 to-slate-800/90 border-l-4 border-amber-400 rounded-r-2xl p-4 mb-5 shadow-inner max-h-48 overflow-y-auto">
+                <div class="flex items-center gap-2 text-amber-300 font-bold text-xs sm:text-sm mb-1.5">
+                    <i class="fas fa-book-open"></i>
+                    <span id="stimulus-title">Catatan Pengamatan Lapangan</span>
+                </div>
+                <p id="stimulus-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">
+                    Teks stimulus akan tampil di sini...
+                </p>
+            </div>
+
+            <!-- Pertanyaan -->
+            <div class="mb-4">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span id="question-number-badge" class="inline-block bg-amber-500 text-slate-950 text-xs font-game font-bold px-2.5 py-0.5 rounded-md">
+                        Soal No. 1
+                    </span>
+                    <span id="question-type-tag" class="inline-block bg-indigo-600/40 border border-indigo-400/50 text-indigo-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-md">
+                        Pilihan Ganda
+                    </span>
+                </div>
+                <h4 id="question-text" class="text-base sm:text-lg font-bold text-white leading-snug">
+                    Pertanyaan akan muncul di sini?
+                </h4>
+            </div>
+
+            <!-- Area Interaksi Jawaban (Dinamis: PG, PG Kompleks, Benar/Salah, Menjodohkan, Isian Singkat, Uraian) -->
+            <div id="answer-container" class="space-y-2.5 mb-5">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+
+            <!-- Tombol Submit untuk tipe Multi-pilih / Tabel / Menjodohkan / Isian / Uraian -->
+            <div id="multi-submit-wrap" class="hidden text-right mb-4">
+                <button id="btn-submit-multi" onclick="submitMultiAnswer()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-game font-bold px-6 py-2.5 rounded-xl cursor-pointer">
+                    <i class="fas fa-check-circle mr-1"></i> Periksa Jawaban
+                </button>
+            </div>
+
+            <!-- Panel Umpan Balik / Pembahasan -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 border-2 animate-pop">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-2xl mt-0.5">✅</div>
+                    <div class="flex-grow">
+                        <h5 id="feedback-title" class="font-bold text-base mb-1">Hebat! Jawabanmu Tepat!</h5>
+                        <p id="feedback-desc" class="text-xs sm:text-sm leading-relaxed opacity-95 whitespace-pre-line">Pembahasan soal...</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-right">
+                    <button id="btn-next-q" onclick="nextQuestion()" class="btn-game bg-white text-slate-900 font-game font-bold px-5 py-2 rounded-xl text-sm inline-flex items-center gap-2 cursor-pointer">
+                        Lanjut <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. LAYAR HASIL AKHIR / SERTIFIKAT (RESULT SCREEN) -->
+        <section id="screen-result" class="hidden pattern-tembe border-emas-bima rounded-3xl p-6 sm:p-9 text-center shadow-2xl animate-pop">
+            <div class="inline-block bg-amber-400 text-slate-950 font-game font-bold text-xs uppercase tracking-widest px-4 py-1 rounded-full mb-3">
+                Piagam Penghargaan Dana Mbojo
+            </div>
+
+            <div id="result-trophy" class="text-6xl mb-3 animate-float">🏆</div>
+
+            <h2 id="result-heading" class="text-2xl sm:text-3xl font-bold text-white mb-1">
+                Selamat, Ksatria Dou Mbojo!
+            </h2>
+            <p id="result-player" class="text-amber-300 font-game text-xl font-bold mb-4">Nama Siswa</p>
+
+            <!-- Kartu Nilai -->
+            <div class="bg-slate-900/90 border border-amber-500/50 rounded-2xl p-5 max-w-md mx-auto mb-6">
+                <div class="grid grid-cols-3 gap-2 divide-x divide-slate-700">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Nilai Akhir</span>
+                        <span id="final-grade" class="font-game text-2xl sm:text-3xl font-bold text-amber-400">100</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Total Poin</span>
+                        <span id="final-points" class="font-game text-2xl sm:text-3xl font-bold text-emerald-400">120</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Predikat</span>
+                        <span id="final-rank" class="font-game text-sm sm:text-base font-bold text-sky-300 mt-1 block">Mahir</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-300 italic" id="result-quote">
+                    "Maja Labo Dahu — Malu dan Takut berbuat salah, semangat menjaga ilmu dan budaya Bima!"
+                </div>
+            </div>
+
+            <!-- Rekap Per Bab -->
+            <div id="chapter-recap" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto mb-6 text-left">
+                <!-- Diisi JS -->
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="resetFullGame()" class="btn-game bg-amber-500 hover:bg-amber-400 text-slate-950 font-game font-bold px-6 py-3 rounded-2xl inline-flex items-center gap-2 cursor-pointer">
+                    <i class="fas fa-redo"></i> Main Lagi
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="w-full max-w-4xl text-center text-xs text-amber-200/70 py-2">
+        SD Negeri Sari Kalampa • Media Pembelajaran Interaktif IPAS Kelas VI • Berbasis Kearifan Lokal Bima (Nggusu Waru)
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // ==========================================
+        // 1. DATABASE KONTEN GAME (SELURUH 30 SOAL SAS IPAS + LOKAL BIMA)
+        // Total Skor Maksimal = 48 Poin (Sesuai Rubrik Resmi Administrasi Guru)
+        // ==========================================
+        const STIMULUS_TEXTS = {
+            S1: "Pada hari Sabtu pagi, siswa kelas 6 SDN Sari Kalampa mengikuti lomba lari estafet 4×100 meter di lapangan sekolah. Sebelum berlari, mereka melakukan pemanasan selama 10 menit. Saat aba-aba 'Bersedia... Siap... Ya!' terdengar, pelari pertama langsung melesat. Mata menangkap tanda start, sinyal dikirim melalui jaringan saraf ke otak, lalu diteruskan ke otot-otot kaki dan lengan agar bergerak serempak pada sendi lutut, bahu, dan pergelangan tangan.\nDi sisi lain, guru IPAS mengingatkan siswa agar menjaga postur tubuh saat duduk belajar maupun membawa tas sekolah. Membawa tas terlalu berat di satu bahu secara terus-menerus atau duduk membungkuk dapat memicu gangguan pada tulang belakang dan otot. Pola makan bergizi seimbang yang kaya kalsium dan vitamin D (seperti ikan segar Teluk Bima) serta olahraga teratur membantu menjaga kekuatan tulang dan kelenturan otot.",
+            S2: "Sejak abad ke-15, bangsa-bangsa Eropa seperti Portugis, Spanyol, dan Belanda berlayar mencari daerah penghasil rempah-rempah seperti cengkih, pala, dan lada. Kekayaan alam Nusantara—termasuk pelabuhan niaga Bima—menarik perhatian mereka, namun lambat laun tujuan berdagang berubah menjadi penguasaan wilayah, monopoli perdagangan, dan pemaksaan aturan kepada rakyat.\nBerbagai perlawanan muncul di banyak daerah, seperti perlawanan rakyat Maluku, Perang Diponegoro di Jawa, Perang Banjar di Kalimantan, dan perlawanan rakyat Bima. Pada awalnya, perlawanan bersifat kedaerahan dan bergantung pada pemimpin setempat sehingga mudah dipecah belah. Memasuki abad ke-20, perjuangan berkembang melalui organisasi modern yang menumbuhkan kesadaran kebangsaan. Puncaknya, pada 17 Agustus 1945, teks Proklamasi Kemerdekaan dibacakan di Jakarta setelah melewati dinamika penting, termasuk peristiwa Rengasdengklok dan perumusan naskah proklamasi.",
+            S3: "Dalam proyek Pelesir Keliling Dunia, kelompok siswa kelas 6 membandingkan enam benua: Asia, Afrika, Amerika Utara, Amerika Selatan, Eropa, dan Antarktika. Setiap wilayah memiliki bentang alam, iklim, dan sumber daya berbeda yang memengaruhi mata pencaharian penduduknya:\n• Wilayah A (Dataran Tinggi & Iklim Sejuk, seperti lereng Tambora/Wawo Bima): Curah hujan cukup, suhu sejuk, tanah vulkanik subur → Pemanfaatan: Pertanian sayur, teh, dan ekowisata perbukitan.\n• Wilayah B (Pesisir & Laut Luas, seperti Teluk Bima & Sape): Garis pantai panjang, arus laut kaya ikan, angin pantai stabil → Pemanfaatan: Perikanan tangkap, budidaya rumput laut, dan wisata bahari.\n• Wilayah C (Iklim Dingin / Subpolar): Musim dingin panjang, daratan luas berhutan konifer → Pemanfaatan: Kehutanan berkelanjutan, energi angin, dan pariwisata musim dingin.",
+            S4: "Indonesia menjalin hubungan dan kerja sama dengan berbagai negara di dunia melalui organisasi regional maupun internasional, seperti ASEAN dan Perserikatan Bangsa-Bangsa (PBB). Kerja sama ini mencakup pertukaran pelajar, perdagangan komoditas, penanganan bencana, hingga transisi energi bersih. Melalui kerja sama, negara dapat saling melengkapi kebutuhan yang tidak dapat dipenuhi sendiri.\nSelain kerja sama ekonomi dan sosial, budaya Indonesia juga menarik perhatian dunia. Batik, pencak silat, gamelan, angklung, wayang, hingga tenun Tembe Nggoli khas Bima menjadi bagian dari kekayaan budaya yang dikenal luas di mancanegara. Banyak wisatawan asing dan komunitas budaya luar negeri mempelajari seni tradisi tersebut, sehingga melestarikannya berarti menjaga identitas bangsa sekaligus memperkuat daya tarik Indonesia di mata dunia."
+        };
+
+        const STAGES = [
+            {
+                id: 0,
+                code: "POS 1 • BAB 1 (8 SOAL)",
+                title: "Lapangan Estafet & Pacoa Jara Bima",
+                subtitle: "Rangka, Sendi, Otot & Sistem Saraf (No. 1–4, 16, 19, 21, 26)",
+                icon: "fa-running",
+                color: "from-rose-600 to-orange-700",
+                maxPoints: 13,
+                bimaContext: "Mengamati lomba estafet siswa SDN Sari Kalampa & ketangkasan joki cilik Pacoa Jara khas Bima.",
+                questions: [
+                    {
+                        no: 1,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 1: Lomba Lari Estafet dan Kesehatan Tubuh",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "1. Berdasarkan Stimulus 1, apa akibat yang dapat muncul jika seseorang membawa tas terlalu berat di satu bahu secara terus-menerus atau duduk membungkuk?",
+                        options: [
+                            "Meningkatkan kelenturan otot lengan secara alami",
+                            "Memicu gangguan pada tulang belakang dan otot",
+                            "Mempercepat pengiriman sinyal saraf ke mata",
+                            "Memperpanjang tulang kaki saat berlari"
+                        ],
+                        correct: 1,
+                        explanation: "Stimulus 1 menyebutkan membawa tas terlalu berat di satu bahu terus-menerus atau duduk membungkuk dapat memicu gangguan tulang belakang dan otot."
+                    },
+                    {
+                        no: 2,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Memahami",
+                        stimulusTitle: "Stimulus 1: Lomba Lari Estafet dan Kesehatan Tubuh",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "2. Saat pelari estafet mengayunkan lengan dan melangkahkan kaki pada Stimulus 1, bagaimana otot dan sendi bekerja sama menghasilkan gerakan?",
+                        options: [
+                            "Sendi menarik tulang tanpa bantuan otot, sedangkan otot hanya melindungi organ dalam",
+                            "Otot berkontraksi dan berelaksasi menarik tulang sehingga sendi memungkinkan arah gerak tertentu",
+                            "Tulang menghasilkan energi gerak sendiri lalu menggerakkan otot dan sendi",
+                            "Sendi mengeras saat bergerak agar tulang tidak bergeser dari tempatnya"
+                        ],
+                        correct: 1,
+                        explanation: "Gerak tubuh terjadi saat otot berkontraksi/berelaksasi menarik tulang sehingga sendi memungkinkan gerakan sesuai arahnya."
+                    },
+                    {
+                        no: 3,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 1: Lomba Lari Estafet dan Kesehatan Tubuh",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "3. Pada Stimulus 1, urutan respons tubuh saat pelari mendengar aba-aba start dan melihat tanda mulai adalah...",
+                        options: [
+                            "Otot kaki bergerak → otak memproses → indra menerima rangsang",
+                            "Indra menerima rangsang → sinyal dikirim melalui saraf ke otak → otak meneruskan perintah ke otot",
+                            "Tulang belakang memerintahkan mata → otot beristirahat → otak menerima sinyal",
+                            "Sendi mengirim sinyal ke otak → mata menutup → otot berhenti bekerja"
+                        ],
+                        correct: 1,
+                        explanation: "Alur rangsang–respons: indra menangkap tanda → sinyal dikirim lewat saraf ke otak → otak meneruskan perintah ke otot."
+                    },
+                    {
+                        no: 4,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menalar",
+                        stimulusTitle: "Stimulus 1: Lomba Lari Estafet dan Kesehatan Tubuh",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "4. Raka sering bermain gawai sambil tiduran miring dan jarang berjemur atau mengonsumsi makanan berkalsium. Berdasarkan Stimulus 1, simpulan yang paling tepat mengenai kondisi sistem gerak Raka adalah...",
+                        options: [
+                            "Raka pasti memiliki otot yang lebih kuat daripada pelari estafet",
+                            "Raka berisiko mengalami gangguan postur atau penurunan kesehatan tulang jika kebiasaan tersebut berlanjut",
+                            "Kebiasaan bermain gawai sambil miring akan memperkuat sendi lutut secara otomatis",
+                            "Raka tidak memerlukan olahraga karena sudah menggerakkan jari saat bermain gawai"
+                        ],
+                        correct: 1,
+                        explanation: "Posisi miring terus-menerus serta kurang kalsium/vitamin D berisiko mengganggu postur dan kekuatan tulang."
+                    },
+                    {
+                        no: 16,
+                        type: "multi",
+                        maxScore: 2,
+                        typeLabel: "Pilihan Ganda Kompleks • Pilih Semua yang Benar (Skor Maks: 2)",
+                        stimulusTitle: "Stimulus 1: Lomba Lari Estafet dan Kesehatan Tubuh",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "16. Berilah tanda centang pada pernyataan yang BENAR berdasarkan Stimulus 1! (Jawaban benar lebih dari satu)",
+                        options: [
+                            "Pemanasan sebelum berlari membantu mempersiapkan tubuh sebelum aktivitas fisik intensif.",
+                            "Sistem saraf berperan meneruskan informasi dari indra ke otak dan mengoordinasikan gerak otot.",
+                            "Sendi hanya terdapat pada bagian kepala dan tidak berperan saat kaki melangkah.",
+                            "Asupan kalsium dan vitamin D mendukung kesehatan tulang."
+                        ],
+                        correctIndices: [0, 1, 3],
+                        explanation: "Pemanasan menyiapkan tubuh (1), saraf mengoordinasikan gerak (2), dan kalsium/vitamin D menyehatkan tulang (4). Sendi juga terdapat di tangan/kaki (pernyataan 3 salah)."
+                    },
+                    {
+                        no: 19,
+                        type: "match",
+                        maxScore: 3,
+                        typeLabel: "Menjodohkan • Memahami (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 1: Komponen & Gangguan Sistem Gerak",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "19. Pasangkan bagian atau kondisi pada kolom kiri dengan keterangan yang paling sesuai pada kolom kanan!",
+                        pairs: [
+                            { left: "1. Sendi", right: "Penghubung antartulang yang memungkinkan terjadinya gerak" },
+                            { left: "2. Jaringan saraf", right: "Mengirim dan menerima sinyal rangsang ke dan dari otak" },
+                            { left: "3. Gangguan tulang belakang & otot", right: "Dapat dipicu kebiasaan membawa beban berat sebelah atau duduk membungkuk" }
+                        ],
+                        explanation: "1 → Sendi adalah penghubung antartulang; 2 → Jaringan saraf penghantar sinyal rangsang; 3 → Gangguan tulang belakang & otot akibat beban berat sebelah/membungkuk."
+                    },
+                    {
+                        no: 21,
+                        type: "short",
+                        maxScore: 1,
+                        typeLabel: "Isian Singkat • Menemukan Informasi (Skor: 1)",
+                        stimulusTitle: "Stimulus 1: Organ Pusat Sistem Saraf",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "21. Berdasarkan Stimulus 1, organ pusat yang menerima sinyal dari saraf dan mengatur gerak tubuh saat lomba lari adalah ...",
+                        acceptedKeywords: ["otak"],
+                        sampleAnswer: "Otak",
+                        explanation: "Otak merupakan organ pusat sistem saraf yang mengolah sinyal dan mengatur perintah gerak."
+                    },
+                    {
+                        no: 26,
+                        type: "essay",
+                        maxScore: 3,
+                        typeLabel: "Uraian Interaktif • Menalar HOTS (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 1: Analisis Sistem Gerak & Kebiasaan Sehat",
+                        stimulus: STIMULUS_TEXTS.S1,
+                        question: "26. Jelaskan bagaimana kerja sama antara sistem saraf, otot, dan sendi saat seorang siswa berlari, lalu tuliskan DUA kebiasaan sehari-hari yang dapat dilakukan siswa SD untuk menjaga kesehatan tulang dan postur tubuh!",
+                        rubricGroups: [
+                            ["saraf", "otak", "otot", "sendi", "tulang"],
+                            ["duduk", "tas", "punggung", "tegak", "kalsium", "vitamin", "olahraga", "berjemur", "gizi"]
+                        ],
+                        placeholder: "Tuliskan penjelasan alur kerja saraf-otot-sendi dan 2 kebiasaan sehatmu di sini...",
+                        explanation: "Kunci Rubrik (Skor 3): Alur: indra menangkap aba-aba → saraf mengirim sinyal ke otak → otak memerintah otot berkontraksi menarik tulang pada sendi. Contoh 2 kebiasaan: duduk tegak, memakai tas ransel di kedua bahu, berolahraga teratur, serta makan bergizi kaya kalsium & vitamin D."
+                    }
+                ]
+            },
+            {
+                id: 1,
+                code: "POS 2 • BAB 2 (7 SOAL)",
+                title: "Benteng Asi Mbojo & Jejak Merdeka",
+                subtitle: "Kedatangan Bangsa Asing & Kemerdekaan (No. 5–7, 17, 22, 25, 27)",
+                icon: "fa-landmark",
+                color: "from-amber-600 to-yellow-700",
+                maxPoints: 11,
+                bimaContext: "Menelusuri sejarah Kesultanan Bima (Asi Mbojo) dalam jalur rempah Nusantara hingga Proklamasi 17 Agustus 1945.",
+                questions: [
+                    {
+                        no: 5,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 2: Jejak Rempah, Perlawanan, dan Menuju Kemerdekaan",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "5. Menurut Stimulus 2, komoditas utama yang mendorong bangsa-bangsa Eropa berlayar ke Nusantara sejak abad ke-15 adalah...",
+                        options: [
+                            "Gandum, wol, dan batu bara",
+                            "Cengkih, pala, dan lada",
+                            "Karet, timah, dan bauksit",
+                            "Teh, kopi, dan tembakau"
+                        ],
+                        correct: 1,
+                        explanation: "Stimulus 2 menyebut cengkih, pala, dan lada sebagai komoditas rempah-rempah utama yang dicari bangsa Eropa."
+                    },
+                    {
+                        no: 6,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Memahami",
+                        stimulusTitle: "Stimulus 2: Jejak Rempah, Perlawanan, dan Menuju Kemerdekaan",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "6. Berdasarkan Stimulus 2, perbedaan utama antara perlawanan awal di berbagai daerah dan perjuangan pada abad ke-20 adalah...",
+                        options: [
+                            "Perlawanan awal sudah terkoordinasi secara nasional, sedangkan abad ke-20 hanya mengandalkan senjata tradisional",
+                            "Perlawanan awal bersifat kedaerahan dan bergantung pada pemimpin setempat, sedangkan abad ke-20 berkembang melalui organisasi modern yang menumbuhkan kesadaran kebangsaan",
+                            "Perlawanan awal dilakukan setelah proklamasi, sedangkan abad ke-20 terjadi sebelum bangsa Eropa datang",
+                            "Perlawanan awal tidak melibatkan rakyat daerah, sedangkan abad ke-20 hanya dilakukan oleh pedagang asing"
+                        ],
+                        correct: 1,
+                        explanation: "Perlawanan awal bersifat kedaerahan dan bergantung pada pemimpin lokal, sedangkan abad ke-20 menggunakan organisasi modern berkesadaran kebangsaan."
+                    },
+                    {
+                        no: 7,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Memahami",
+                        stimulusTitle: "Stimulus 2: Jejak Rempah, Perlawanan, dan Menuju Kemerdekaan",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "7. Mengapa peristiwa penting menjelang 17 Agustus 1945 (seperti Rengasdengklok dan perumusan naskah proklamasi) sangat menentukan bagi bangsa Indonesia?",
+                        options: [
+                            "Karena menjadi kesepakatan untuk menunda kemerdekaan hingga sepuluh tahun berikutnya",
+                            "Karena menyatukan langkah tokoh bangsa untuk segera memproklamasikan kemerdekaan Indonesia",
+                            "Karena memindahkan pusat perdagangan rempah-rempah ke luar negeri",
+                            "Karena menghapuskan seluruh organisasi pergerakan sebelum tahun 1945"
+                        ],
+                        correct: 1,
+                        explanation: "Peristiwa Rengasdengklok dan perumusan naskah menyatukan tekad tokoh bangsa untuk segera memproklamasikan kemerdekaan."
+                    },
+                    {
+                        no: 17,
+                        type: "tf_table",
+                        maxScore: 3,
+                        typeLabel: "Pilihan Ganda Kompleks • Tabel Benar/Salah (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 2: Evaluasi Fakta Sejarah Nusantara",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "17. Tentukan Benar atau Salah untuk setiap pernyataan berikut sesuai Stimulus 2!",
+                        rows: [
+                            { text: "1. Bangsa-bangsa Eropa datang ke Nusantara sejak abad ke-15 untuk mencari rempah-rempah.", correct: true },
+                            { text: "2. Semua perlawanan kedaerahan sejak awal sudah bersatu dalam satu organisasi nasional modern.", correct: false },
+                            { text: "3. Proklamasi Kemerdekaan Indonesia dibacakan pada 17 Agustus 1945 di Jakarta.", correct: true }
+                        ],
+                        explanation: "Baris 1: Benar (abad ke-15 mencari rempah); Baris 2: Salah (perlawanan awal masih bersifat kedaerahan); Baris 3: Benar (Proklamasi 17 Agustus 1945 di Jakarta)."
+                    },
+                    {
+                        no: 22,
+                        type: "short",
+                        maxScore: 1,
+                        typeLabel: "Isian Singkat • Menemukan Informasi (Skor: 1)",
+                        stimulusTitle: "Stimulus 2: Hari Bersejarah Bangsa Indonesia",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "22. Berdasarkan Stimulus 2, Proklamasi Kemerdekaan Indonesia dikumandangkan pada tanggal ...",
+                        acceptedKeywords: ["17 agustus 1945"],
+                        sampleAnswer: "17 Agustus 1945",
+                        explanation: "Tanggal pembacaan teks Proklamasi Kemerdekaan Indonesia di Jakarta adalah 17 Agustus 1945."
+                    },
+                    {
+                        no: 25,
+                        type: "short",
+                        maxScore: 1,
+                        typeLabel: "Isian Singkat • Menalar (Skor: 1)",
+                        stimulusTitle: "Stimulus 2: Sifat Perlawanan Masa Awal",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "25. Berdasarkan Stimulus 2, perlawanan rakyat di berbagai daerah pada masa awal mudah dipecah belah karena perjuangannya masih bersifat ...",
+                        acceptedKeywords: ["kedaerahan", "daerah", "lokal"],
+                        sampleAnswer: "Kedaerahan",
+                        explanation: "Sifat perjuangan awal yang masih kedaerahan (terpisah-pisah di tiap daerah) memudahkan taktik pecah belah penjajah."
+                    },
+                    {
+                        no: 27,
+                        type: "essay",
+                        maxScore: 3,
+                        typeLabel: "Uraian Interaktif • Menalar HOTS (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 2: Evaluasi Strategi Perjuangan Bangsa",
+                        stimulus: STIMULUS_TEXTS.S2,
+                        question: "27. Berdasarkan Stimulus 2, mengapa perjuangan bangsa Indonesia yang berkembang melalui organisasi modern pada abad ke-20 lebih kuat dibanding perlawanan kedaerahan sebelumnya dalam mengantarkan menuju kemerdekaan 17 Agustus 1945? Jelaskan alasanmu!",
+                        rubricGroups: [
+                            ["organisasi", "modern", "persatuan", "bersatu", "nasional", "kebangsaan"],
+                            ["pecah belah", "kedaerahan", "koordinasi", "pemimpin", "bersama"]
+                        ],
+                        placeholder: "Tuliskan alasan mengapa organisasi modern abad ke-20 lebih kuat...",
+                        explanation: "Kunci Rubrik (Skor 3): Organisasi modern menumbuhkan kesadaran kebangsaan lintas daerah dan koordinasi terstruktur sehingga tidak mudah dipecah belah dibanding perlawanan kedaerahan yang hanya bergantung pada satu pemimpin lokal."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                code: "POS 3 • BAB 3 (7 SOAL)",
+                title: "Pesisir Teluk Bima & Lereng Tambora",
+                subtitle: "Enam Benua & Potensi Geografis (No. 8–11, 18, 23, 28)",
+                icon: "fa-globe-asia",
+                color: "from-sky-600 to-teal-700",
+                maxPoints: 9,
+                bimaContext: "Membandingkan dataran tinggi vulkanik Tambora/Wawo dengan pesisir Teluk Bima serta enam benua di dunia.",
+                questions: [
+                    {
+                        no: 8,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 3: Menjelajah Benua dan Potensi Geografis",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "8. Berdasarkan Stimulus 3 dan pengetahuan tentang pembagian benua, benua manakah yang memiliki luas daratan paling besar di dunia dengan keragaman negara dan bentang alam yang sangat luas?",
+                        options: [
+                            "Benua Asia",
+                            "Benua Eropa",
+                            "Benua Antarktika",
+                            "Benua Amerika Selatan"
+                        ],
+                        correct: 0,
+                        explanation: "Benua Asia merupakan benua terluas dengan keragaman negara dan bentang alam paling besar di dunia."
+                    },
+                    {
+                        no: 9,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Memahami",
+                        stimulusTitle: "Stimulus 3: Menjelajah Benua dan Potensi Geografis",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "9. Berdasarkan data pada Stimulus 3, perbedaan utama antara Wilayah A dan Wilayah B terletak pada...",
+                        options: [
+                            "Wilayah A memiliki garis pantai panjang untuk budidaya rumput laut, sedangkan Wilayah B bersuhu dingin bersalju sepanjang tahun",
+                            "Wilayah A berada di dataran tinggi beriklim sejuk dengan tanah vulkanik subur, sedangkan Wilayah B berada di pesisir dengan laut luas",
+                            "Wilayah A tidak memiliki curah hujan, sedangkan Wilayah B berada di puncak pegunungan es",
+                            "Wilayah A hanya cocok untuk energi angin, sedangkan Wilayah B hanya memiliki hutan konifer"
+                        ],
+                        correct: 1,
+                        explanation: "Wilayah A merupakan dataran tinggi beriklim sejuk bertanah vulkanik subur, sedangkan Wilayah B adalah kawasan pesisir dan laut luas."
+                    },
+                    {
+                        no: 10,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menalar",
+                        stimulusTitle: "Stimulus 3: Menjelajah Benua dan Potensi Geografis",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "10. Sebuah desa di Wilayah B (pesisir dan laut luas) ingin meningkatkan pendapatan warga tanpa merusak lingkungan laut. Langkah paling tepat yang dapat dilakukan adalah...",
+                        options: [
+                            "Menangkap ikan menggunakan bahan peledak agar hasil tangkapan melimpah dalam satu hari",
+                            "Menebang seluruh hutan bakau di pantai untuk memperluas lahan tambak tanpa batas",
+                            "Mengembangkan perikanan ramah lingkungan, budidaya rumput laut, dan ekowisata bahari dengan menjaga kelestarian pesisir",
+                            "Membuang limbah rumah tangga langsung ke laut agar ikan cepat besar"
+                        ],
+                        correct: 2,
+                        explanation: "Perikanan ramah lingkungan, budidaya rumput laut, dan ekowisata bahari meningkatkan ekonomi sekaligus menjaga kelestarian laut."
+                    },
+                    {
+                        no: 11,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menalar",
+                        stimulusTitle: "Stimulus 3 & 4: Ketahanan Sumber Daya Ekonomi",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "11. Jika suatu negara hanya bergantung pada satu jenis sumber daya alam tanpa mengembangkan sektor lain, prediksi dampak jangka panjang yang paling mungkin terjadi adalah...",
+                        options: [
+                            "Perekonomian negara akan selalu stabil tanpa dipengaruhi perubahan harga atau cadangan sumber daya",
+                            "Negara menjadi rentan guncangan ekonomi ketika harga komoditas turun atau cadangan sumber daya menipis",
+                            "Kebutuhan seluruh barang industri akan terpenuhi sendiri tanpa kerja sama dengan negara lain",
+                            "Kondisi iklim negara tersebut akan berubah menjadi tropis sepanjang tahun"
+                        ],
+                        correct: 1,
+                        explanation: "Ketergantungan pada satu komoditas membuat perekonomian rentan saat harga pasar turun atau cadangan menipis."
+                    },
+                    {
+                        no: 18,
+                        type: "multi",
+                        maxScore: 2,
+                        typeLabel: "Pilihan Ganda Kompleks • Pilih DUA yang Tepat (Skor Maks: 2)",
+                        stimulusTitle: "Stimulus 3 & 4: Geografi dan Warisan Budaya",
+                        stimulus: STIMULUS_TEXTS.S3 + "\n\n" + STIMULUS_TEXTS.S4,
+                        question: "18. Pilihlah DUA pernyataan yang paling tepat berdasarkan Stimulus 3 dan Stimulus 4!",
+                        options: [
+                            "A. Kondisi geografis memengaruhi jenis mata pencaharian dan pemanfaatan potensi suatu daerah.",
+                            "B. Kerja sama antarnegara hanya bermanfaat jika seluruh negara memiliki sumber daya alam yang identik.",
+                            "C. Kesenian tradisional seperti gamelan dan angklung menjadi bagian dari kekayaan budaya yang dikenal di mancanegara.",
+                            "D. Wilayah pesisir dengan laut luas paling sesuai untuk pertanian sayur dataran tinggi beriklim sejuk."
+                        ],
+                        correctIndices: [0, 2],
+                        explanation: "Jawaban tepat adalah A (kondisi geografis memengaruhi mata pencaharian) dan C (gamelan dan angklung dikenal di mancanegara)."
+                    },
+                    {
+                        no: 23,
+                        type: "short",
+                        maxScore: 1,
+                        typeLabel: "Isian Singkat • Memahami (Skor: 1)",
+                        stimulusTitle: "Stimulus 3: Potensi Wilayah Dataran Tinggi",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "23. Berdasarkan data pada Stimulus 3, jenis usaha yang sesuai untuk dikembangkan di Wilayah A yang bersuhu sejuk dan bertanah vulkanik subur adalah pertanian sayur, teh, dan ...",
+                        acceptedKeywords: ["ekowisata perbukitan", "ekowisata", "wisata perbukitan"],
+                        sampleAnswer: "Ekowisata perbukitan",
+                        explanation: "Sesuai potensi unggulan Wilayah A pada Stimulus 3 yaitu pertanian sayur, teh, dan ekowisata perbukitan."
+                    },
+                    {
+                        no: 28,
+                        type: "essay",
+                        maxScore: 3,
+                        typeLabel: "Uraian Interaktif • Menalar HOTS (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 3: Perencanaan Pembangunan Wilayah Berkelanjutan",
+                        stimulus: STIMULUS_TEXTS.S3,
+                        question: "28. Bandingkan potensi pemanfaatan geografis antara Wilayah A dan Wilayah B pada Stimulus 3. Jika kamu menjadi kepala daerah di salah satu wilayah tersebut, bagaimana cara mengoptimalkan potensi alamnya agar ekonomi warga meningkat tanpa merusak lingkungan?",
+                        rubricGroups: [
+                            ["wilayah a", "wilayah b", "dataran tinggi", "pesisir", "sayur", "ikan", "rumput laut"],
+                            ["lestari", "ramah lingkungan", "tidak merusak", "ekowisata", "reboisasi", "bakau", "mangrove", "berkelanjutan"]
+                        ],
+                        placeholder: "Tuliskan perbandingan Wilayah A & B serta strategi kepala daerah ramah lingkungan...",
+                        explanation: "Kunci Rubrik (Skor 3): Wilayah A unggul di pertanian dataran tinggi/ekowisata perbukitan, Wilayah B di kelautan/wisata bahari. Optimalisasi berkelanjutan dilakukan dengan menjaga kelestarian alam (ekowisata, perikanan ramah lingkungan, menjaga hutan/bakau) dan mencegah eksploitasi berlebih."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                code: "POS 4 • BAB 4 (8 SOAL)",
+                title: "Galeri Tenun Tembe Nggoli & Dunia",
+                subtitle: "Kerja Sama Global & Warisan Budaya (No. 12–15, 20, 24, 29, 30)",
+                icon: "fa-hands-helping",
+                color: "from-purple-600 to-indigo-800",
+                maxPoints: 15,
+                bimaContext: "Membawa keindahan Tenun Tembe Nggoli Bima, Batik, dan Gamelan ke panggung persahabatan ASEAN & PBB.",
+                questions: [
+                    {
+                        no: 12,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 4: Diplomasi Global dan Warisan Budaya Nusantara",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "12. Berdasarkan Stimulus 4, bidang kerja sama yang dilakukan Indonesia bersama negara-negara lain antara lain adalah...",
+                        options: [
+                            "Pertukaran pelajar, perdagangan komoditas, penanganan bencana, dan transisi energi bersih",
+                            "Penutupan seluruh perbatasan dan penghentian hubungan diplomatik",
+                            "Larangan kunjungan wisatawan dan pertukaran budaya",
+                            "Pengalihan seluruh kekayaan alam kepada satu negara tetangga"
+                        ],
+                        correct: 0,
+                        explanation: "Stimulus 4 menyebut pertukaran pelajar, perdagangan komoditas, penanganan bencana, dan transisi energi bersih."
+                    },
+                    {
+                        no: 13,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Memahami",
+                        stimulusTitle: "Stimulus 4: Diplomasi Global dan Warisan Budaya Nusantara",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "13. Berdasarkan Stimulus 4, mengapa kerja sama antarnegara bermanfaat bagi setiap negara yang terlibat?",
+                        options: [
+                            "Karena membuat setiap negara tidak perlu lagi bekerja keras di dalam negeri",
+                            "Karena membantu saling melengkapi kebutuhan yang tidak dapat dipenuhi sendiri serta memperkuat hubungan antarbangsa",
+                            "Karena menyeragamkan seluruh bahasa dan adat istiadat di semua negara",
+                            "Karena menghilangkan perbedaan kondisi geografis di seluruh dunia"
+                        ],
+                        correct: 1,
+                        explanation: "Kerja sama antarnegara membantu saling melengkapi kebutuhan yang tidak dapat dipenuhi sendiri oleh masing-masing negara."
+                    },
+                    {
+                        no: 14,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menemukan Informasi",
+                        stimulusTitle: "Stimulus 4: Diplomasi Global dan Warisan Budaya Nusantara",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "14. Dalam Stimulus 4, contoh kekayaan dan warisan budaya Indonesia yang dikenal luas di mancanegara adalah...",
+                        options: [
+                            "Batik, pencak silat, gamelan, angklung, dan wayang",
+                            "Menara Eiffel, kincir angin, dan piramida",
+                            "Tari balet klasik Eropa dan opera Italia",
+                            "Kereta cepat shinkansen dan jembatan gantung"
+                        ],
+                        correct: 0,
+                        explanation: "Batik, pencak silat, gamelan, angklung, dan wayang disebutkan sebagai kekayaan budaya Indonesia yang dikenal di mancanegara."
+                    },
+                    {
+                        no: 15,
+                        type: "pg",
+                        maxScore: 1,
+                        typeLabel: "Pilihan Ganda • Menalar",
+                        stimulusTitle: "Stimulus 4: Diplomasi Global dan Warisan Budaya Nusantara",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "15. Berdasarkan Stimulus 4, kesimpulan yang paling tepat mengenai hubungan antara pelestarian warisan budaya dan posisi Indonesia di dunia adalah...",
+                        options: [
+                            "Warisan budaya hanya berguna untuk pertunjukan lokal dan tidak memengaruhi citra bangsa di luar negeri",
+                            "Melestarikan warisan budaya menjaga identitas bangsa sekaligus meningkatkan ketertarikan dan penghargaan masyarakat dunia terhadap Indonesia",
+                            "Warisan budaya harus diganti dengan budaya asing agar mudah diterima negara lain",
+                            "Pelestarian budaya hanya menjadi tanggung jawab wisatawan mancanegara"
+                        ],
+                        correct: 1,
+                        explanation: "Melestarikan warisan budaya memperkuat identitas bangsa sekaligus meningkatkan daya tarik dan penghargaan dunia terhadap Indonesia."
+                    },
+                    {
+                        no: 20,
+                        type: "match",
+                        maxScore: 3,
+                        typeLabel: "Menjodohkan • Memahami (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 2 & 4: Konsep Sejarah, Kerja Sama & Budaya",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "20. Pasangkan konsep pada kolom kiri dengan deskripsi yang tepat pada kolom kanan!",
+                        pairs: [
+                            { left: "1. Peristiwa sekitar kemerdekaan", right: "Peristiwa Rengasdengklok dan perumusan naskah menjelang 17 Agustus 1945" },
+                            { left: "2. Kerja sama internasional", right: "ASEAN dan PBB sebagai wadah kerja sama antarnegara" },
+                            { left: "3. Warisan budaya Indonesia", right: "Batik, pencak silat, dan wayang yang dikenal luas di dunia" }
+                        ],
+                        explanation: "1 → Peristiwa kemerdekaan = Rengasdengklok & perumusan naskah; 2 → Kerja sama internasional = ASEAN & PBB; 3 → Warisan budaya = batik, pencak silat, wayang."
+                    },
+                    {
+                        no: 24,
+                        type: "short",
+                        maxScore: 1,
+                        typeLabel: "Isian Singkat • Menemukan Informasi (Skor: 1)",
+                        stimulusTitle: "Stimulus 4: Organisasi Kerja Sama Global",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "24. Berdasarkan Stimulus 4, salah satu organisasi internasional tempat Indonesia menjalin kerja sama antarnegara selain ASEAN adalah ...",
+                        acceptedKeywords: ["perserikatan bangsa-bangsa", "pbb", "perserikatan bangsa bangsa"],
+                        sampleAnswer: "Perserikatan Bangsa-Bangsa (PBB)",
+                        explanation: "Organisasi internasional yang disebutkan dalam Stimulus 4 selain ASEAN adalah Perserikatan Bangsa-Bangsa (PBB)."
+                    },
+                    {
+                        no: 29,
+                        type: "essay",
+                        maxScore: 3,
+                        typeLabel: "Uraian Interaktif • Menalar HOTS (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 4: Evaluasi Manfaat & Kewaspadaan Kerja Sama Global",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "29. Berdasarkan Stimulus 4, jelaskan SATU manfaat kerja sama antarnegara bagi Indonesia dan SATU hal yang perlu diwaspadai agar kerja sama tersebut tetap menguntungkan kepentingan nasional!",
+                        rubricGroups: [
+                            ["manfaat", "melengkapi", "perdagangan", "pelajar", "bencana", "energi", "teknologi", "ekonomi"],
+                            ["waspada", "ketergantungan", "produk lokal", "dalam negeri", "identitas", "budaya", "merugikan", "kedaulatan"]
+                        ],
+                        placeholder: "Tuliskan 1 manfaat kerja sama antarnegara dan 1 hal yang perlu diwaspadai...",
+                        explanation: "Kunci Rubrik (Skor 3): Manfaat: saling melengkapi kebutuhan, pertukaran pelajar/teknologi, perdagangan, atau penanganan bencana. Kewaspadaan: mencegah ketergantungan berlebih pada luar negeri yang dapat melemahkan produk dalam negeri atau menggerus identitas budaya bangsa."
+                    },
+                    {
+                        no: 30,
+                        type: "essay",
+                        maxScore: 3,
+                        typeLabel: "Uraian Interaktif • Menalar HOTS (Skor Maks: 3)",
+                        stimulusTitle: "Stimulus 4: Aksi Nyata Pelestarian Budaya Nusantara & Bima",
+                        stimulus: STIMULUS_TEXTS.S4,
+                        question: "30. Berdasarkan Stimulus 4, rancanglah DUA langkah nyata yang dapat dilakukan siswa kelas 6 SD untuk ikut melestarikan warisan budaya Indonesia (seperti batik, gamelan, pencak silat, wayang, atau budaya daerah Bima seperti tenun Tembe Nggoli) agar tetap hidup dan dikenal luas!",
+                        rubricGroups: [
+                            ["mempelajari", "latihan", "ekstrakurikuler", "menggunakan", "memakai", "bangga", "tari", "silat", "batik", "tenun"],
+                            ["memperkenalkan", "pameran", "media", "mengajak", "teman", "lomba", "pertunjukan", "konten", "melestarikan"]
+                        ],
+                        placeholder: "Tuliskan 2 langkah nyata yang bisa kamu lakukan sebagai siswa kelas 6 SD...",
+                        explanation: "Kunci Rubrik (Skor 3): Contoh 2 langkah nyata: (1) Aktif mempelajari dan mengikuti latihan seni/bela diri tradisi (batik, gamelan, pencak silat, atau mengenakan tenun Tembe Nggoli dengan bangga); (2) Memperkenalkan budaya lokal melalui pameran sekolah, pentas seni, atau media digital edukatif."
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. STATE PERMAINAN
+        // ==========================================
+        let gameState = {
+            playerName: "",
+            score: 0, // Total skor AKM (Maksimal 48 Poin)
+            lives: 5,
+            soundEnabled: true,
+            completedStages: [false, false, false, false],
+            stageScores: [0, 0, 0, 0],
+            currentStageIdx: 0,
+            currentQuestionIdx: 0,
+            selectedMulti: [],
+            matchingSelections: {},
+            tfSelections: {},
+            answeredCurrent: false
+        };
+
+        // ==========================================
+        // 3. SISTEM AUDIO SINTETIS (TONE.JS)
+        // ==========================================
+        let synth = null;
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                synth.volume.value = -8;
+            }
+        }
+
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "32n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.08);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.16);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("E3", "8n", now);
+                    synth.triggerAttackRelease("Eb3", "4n", now + 0.12);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir autoplay audio
+            }
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            icon.className = gameState.soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute text-slate-500';
+            if (gameState.soundEnabled) playSound('click');
+        }
+
+        // ==========================================
+        // 4. NAVIGASI & RENDER LAYAR
+        // ==========================================
+        function switchScreen(screenId) {
+            ['screen-start', 'screen-map', 'screen-play', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateHeaderStats() {
+            document.getElementById('stat-score').textContent = gameState.score;
+            document.getElementById('stat-lives').textContent = gameState.lives;
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            const warning = document.getElementById('name-warning');
+            if (!nameInput) {
+                warning.classList.remove('hidden');
+                document.getElementById('player-name').classList.add('animate-shake', 'border-rose-500');
+                setTimeout(() => {
+                    document.getElementById('player-name').classList.remove('animate-shake');
+                }, 400);
+                return;
+            }
+            warning.classList.add('hidden');
+            gameState.playerName = nameInput;
+            document.getElementById('display-name').textContent = gameState.playerName;
+            playSound('win');
+            renderMap();
+            switchScreen('screen-map');
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('stages-grid');
+            grid.innerHTML = '';
+
+            const completedCount = gameState.completedStages.filter(Boolean).length;
+            document.getElementById('map-progress').textContent = `${completedCount} / ${STAGES.length}`;
+
+            STAGES.forEach((stage, idx) => {
+                const isDone = gameState.completedStages[idx];
+                const card = document.createElement('div');
+                card.className = `relative rounded-2xl p-5 border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                    isDone 
+                    ? 'bg-emerald-950/60 border-emerald-400/80 hover:bg-emerald-900/60' 
+                    : 'bg-slate-800/90 border-amber-500/40 hover:border-amber-400 hover:-translate-y-1'
+                }`;
+                card.onclick = () => enterStage(idx);
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-gradient-to-r ${stage.color} text-white shadow">
+                                ${stage.code}
+                            </span>
+                            ${isDone 
+                                ? `<span class="text-xs font-bold text-emerald-300 bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-400/40"><i class="fas fa-check-circle mr-1"></i>Selesai (${gameState.stageScores[idx]} Poin)</span>`
+                                : `<span class="text-xs font-semibold text-amber-300"><i class="fas fa-play-circle mr-1"></i>Tersedia</span>`
+                            }
+                        </div>
+                        <div class="flex items-start gap-3.5 mb-3">
+                            <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${stage.color} flex items-center justify-center text-white text-xl shrink-0 shadow-md">
+                                <i class="fas ${stage.icon}"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-white text-base sm:text-lg leading-snug">${stage.title}</h3>
+                                <p class="text-xs text-amber-200/80 font-medium">${stage.subtitle}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-300 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/70 mb-4">
+                            <i class="fas fa-map-pin text-amber-400 mr-1"></i> ${stage.bimaContext}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-game font-bold ${isDone ? 'text-emerald-300' : 'text-amber-400'}">
+                            ${isDone ? 'Ulangi Misi' : 'Masuki Pos'} <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Tampilkan banner selesai jika semua pos telah diselesaikan
+            const finishBanner = document.getElementById('finish-banner');
+            if (completedCount === STAGES.length) {
+                finishBanner.classList.remove('hidden');
+            } else {
+                finishBanner.classList.add('hidden');
+            }
+        }
+
+        function returnToMap() {
+            playSound('click');
+            renderMap();
+            switchScreen('screen-map');
+        }
+
+        // ==========================================
+        // 5. LOGIKA PERTANYAAN & INTERAKSI POS
+        // ==========================================
+        function enterStage(stageIdx) {
+            playSound('click');
+            gameState.currentStageIdx = stageIdx;
+            gameState.currentQuestionIdx = 0;
+            // Reset skor khusus pos ini jika diulang agar adil
+            gameState.score -= gameState.stageScores[stageIdx];
+            gameState.stageScores[stageIdx] = 0;
+            updateHeaderStats();
+
+            renderQuestion();
+            switchScreen('screen-play');
+        }
+
+        function renderQuestion() {
+            const stage = STAGES[gameState.currentStageIdx];
+            const q = stage.questions[gameState.currentQuestionIdx];
+
+            gameState.answeredCurrent = false;
+            gameState.selectedMulti = [];
+            gameState.matchingSelections = {};
+            gameState.tfSelections = {};
+
+            // Update Header Pos
+            document.getElementById('play-stage-badge').textContent = stage.code;
+            document.getElementById('play-stage-title').textContent = stage.title;
+            document.getElementById('play-q-num').textContent = gameState.currentQuestionIdx + 1;
+            document.getElementById('play-q-total').textContent = stage.questions.length;
+
+            // Update Stimulus & Soal
+            document.getElementById('stimulus-title').textContent = q.stimulusTitle;
+            document.getElementById('stimulus-text').innerText = q.stimulus;
+            document.getElementById('question-number-badge').textContent = `Soal No. ${q.no}`;
+            document.getElementById('question-type-tag').textContent = q.typeLabel;
+            document.getElementById('question-text').textContent = q.question;
+
+            // Sembunyikan Feedback & Submit Multi
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+            const container = document.getElementById('answer-container');
+            container.innerHTML = '';
+
+            if (q.type === 'pg') {
+                const letters = ['A', 'B', 'C', 'D'];
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-choice w-full text-left bg-slate-800 hover:bg-slate-750 border border-slate-600 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3.5 text-sm sm:text-base text-slate-100 cursor-pointer';
+                    btn.id = `opt-btn-${idx}`;
+                    btn.onclick = () => checkSingleChoice(idx);
+                    btn.innerHTML = `
+                        <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 font-game font-bold flex items-center justify-center shrink-0">
+                            ${letters[idx]}
+                        </span>
+                        <span class="pt-0.5 leading-snug">${opt}</span>
+                    `;
+                    container.appendChild(btn);
+                });
+            } 
+            else if (q.type === 'multi') {
+                document.getElementById('multi-submit-wrap').classList.remove('hidden');
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-choice w-full text-left bg-slate-800 border-2 border-slate-600 rounded-2xl p-3.5 flex items-start gap-3.5 text-sm sm:text-base text-slate-100 cursor-pointer';
+                    btn.id = `multi-btn-${idx}`;
+                    btn.onclick = () => toggleMultiOption(idx);
+                    btn.innerHTML = `
+                        <span id="multi-check-${idx}" class="w-7 h-7 rounded-lg border-2 border-amber-400/70 flex items-center justify-center shrink-0 mt-0.5 text-transparent">
+                            <i class="fas fa-check text-xs"></i>
+                        </span>
+                        <span class="leading-snug">${opt}</span>
+                    `;
+                    container.appendChild(btn);
+                });
+            }
+            else if (q.type === 'tf_table') {
+                document.getElementById('multi-submit-wrap').classList.remove('hidden');
+                q.rows.forEach((rowItem, idx) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.id = `tf-row-${idx}`;
+                    rowDiv.className = 'bg-slate-800/90 border border-slate-600 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    rowDiv.innerHTML = `
+                        <p class="text-xs sm:text-sm text-slate-100 leading-snug sm:w-8/12">${rowItem.text}</p>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" id="tf-btn-${idx}-true" onclick="selectTF(${idx}, true)" class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-slate-600 bg-slate-900 text-slate-300 hover:border-emerald-400 transition cursor-pointer">
+                                <i class="fas fa-check mr-1"></i> Benar
+                            </button>
+                            <button type="button" id="tf-btn-${idx}-false" onclick="selectTF(${idx}, false)" class="px-3.5 py-2 rounded-xl text-xs font-bold border-2 border-slate-600 bg-slate-900 text-slate-300 hover:border-rose-400 transition cursor-pointer">
+                                <i class="fas fa-times mr-1"></i> Salah
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(rowDiv);
+                });
+            }
+            else if (q.type === 'match') {
+                document.getElementById('multi-submit-wrap').classList.remove('hidden');
+                const rightOptions = q.pairs.map((p, i) => ({ text: p.right, origIdx: i }));
+                const shuffledRight = [rightOptions[1], rightOptions[2], rightOptions[0]];
+
+                q.pairs.forEach((pair, leftIdx) => {
+                    const row = document.createElement('div');
+                    row.className = 'bg-slate-800/90 border border-slate-600 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    
+                    let selectOptionsHtml = `<option value="">-- Pilih Pasangan yang Tepat --</option>`;
+                    shuffledRight.forEach(item => {
+                        selectOptionsHtml += `<option value="${item.origIdx}">${item.text}</option>`;
+                    });
+
+                    row.innerHTML = `
+                        <div class="font-semibold text-amber-300 text-sm sm:text-base sm:w-5/12">
+                            ${pair.left}
+                        </div>
+                        <div class="sm:w-7/12">
+                            <select id="match-select-${leftIdx}" onchange="updateMatchSelect(${leftIdx}, this.value)" 
+                                class="w-full bg-slate-900 border-2 border-amber-500/50 rounded-xl p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400">
+                                ${selectOptionsHtml}
+                            </select>
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+            else if (q.type === 'short') {
+                document.getElementById('multi-submit-wrap').classList.remove('hidden');
+                container.innerHTML = `
+                    <div class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-4">
+                        <label for="short-answer-input" class="block text-xs font-semibold text-amber-300 mb-2">
+                            <i class="fas fa-keyboard mr-1"></i> Ketik Jawaban Singkatmu:
+                        </label>
+                        <input type="text" id="short-answer-input" placeholder="Tulis jawaban tepat di sini..."
+                            onkeydown="if(event.key==='Enter') submitMultiAnswer()"
+                            class="w-full bg-slate-900 border-2 border-amber-500/60 rounded-xl px-4 py-3 text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+                    </div>
+                `;
+            }
+            else if (q.type === 'essay') {
+                document.getElementById('multi-submit-wrap').classList.remove('hidden');
+                container.innerHTML = `
+                    <div class="bg-slate-800/90 border border-amber-500/40 rounded-2xl p-4">
+                        <div class="flex items-center justify-between text-xs text-amber-300 mb-2">
+                            <span class="font-semibold"><i class="fas fa-pen-fancy mr-1"></i> Tuliskan Jawaban Uraianmu (Skor Maksimal: 3 Poin):</span>
+                            <span class="text-slate-400">Gunakan kalimat yang jelas & logis</span>
+                        </div>
+                        <textarea id="essay-answer-input" rows="4" placeholder="${q.placeholder}"
+                            class="w-full bg-slate-900 border-2 border-amber-500/60 rounded-xl p-3.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 leading-relaxed"></textarea>
+                    </div>
+                `;
+            }
+        }
+
+        function selectTF(rowIdx, boolVal) {
+            if (gameState.answeredCurrent) return;
+            playSound('click');
+            gameState.tfSelections[rowIdx] = boolVal;
+
+            const btnTrue = document.getElementById(`tf-btn-${rowIdx}-true`);
+            const btnFalse = document.getElementById(`tf-btn-${rowIdx}-false`);
+
+            btnTrue.className = `px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition cursor-pointer ${
+                boolVal === true ? 'bg-emerald-600 border-emerald-300 text-white' : 'border-slate-600 bg-slate-900 text-slate-300'
+            }`;
+            btnFalse.className = `px-3.5 py-2 rounded-xl text-xs font-bold border-2 transition cursor-pointer ${
+                boolVal === false ? 'bg-rose-600 border-rose-300 text-white' : 'border-slate-600 bg-slate-900 text-slate-300'
+            }`;
+        }
+
+        // Cek Jawaban Pilihan Ganda Biasa (Skor 1)
+        function checkSingleChoice(selectedIdx) {
+            if (gameState.answeredCurrent) return;
+            gameState.answeredCurrent = true;
+
+            const stage = STAGES[gameState.currentStageIdx];
+            const q = stage.questions[gameState.currentQuestionIdx];
+            const isCorrect = selectedIdx === q.correct;
+
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                btn.disabled = true;
+                if (idx === q.correct) {
+                    btn.classList.remove('bg-slate-800', 'border-slate-600');
+                    btn.classList.add('bg-emerald-700/80', 'border-emerald-400', 'text-white');
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.classList.remove('bg-slate-800', 'border-slate-600');
+                    btn.classList.add('bg-rose-800/80', 'border-rose-400', 'text-white');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            handleScoreAndFeedback(isCorrect, isCorrect ? 1 : 0, q.maxScore, q.explanation);
+        }
+        // Periksa Jawaban Multi / Tabel / Menjodohkan / Isian / Uraian
+        function submitMultiAnswer() {
+            if (gameState.answeredCurrent) return;
+            const stage = STAGES[gameState.currentStageIdx];
+            const q = stage.questions[gameState.currentQuestionIdx];
+
+            if (q.type === 'multi') {
+                if (gameState.selectedMulti.length === 0) {
+                    showInlineAlert("Pilih minimal satu pernyataan terlebih dahulu!");
+                    return;
+                }
+                gameState.answeredCurrent = true;
+                document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+                // Sesuai Rubrik Resmi PG Kompleks No. 16 & No. 18 (Maksimal 2 poin)
+                let rightPicked = 0;
+                let wrongPicked = 0;
+                gameState.selectedMulti.forEach(idx => {
+                    if (q.correctIndices.includes(idx)) rightPicked++;
+                    else wrongPicked++;
+                });
+
+                let earned = 0;
+                if (rightPicked === q.correctIndices.length && wrongPicked === 0) {
+                    earned = 2;
+                } else if (q.no === 16 && rightPicked === 2 && wrongPicked === 0) {
+                    earned = 1;
+                } else if (q.no === 18 && rightPicked === 1) {
+                    earned = 1;
+                }
+
+                q.options.forEach((_, idx) => {
+                    const btn = document.getElementById(`multi-btn-${idx}`);
+                    btn.disabled = true;
+                    const isRightOpt = q.correctIndices.includes(idx);
+                    const isPicked = gameState.selectedMulti.includes(idx);
+
+                    if (isRightOpt) {
+                        btn.classList.add('bg-emerald-800/70', 'border-emerald-400');
+                    } else if (isPicked && !isRightOpt) {
+                        btn.classList.add('bg-rose-800/70', 'border-rose-400');
+                    }
+                });
+
+                handleScoreAndFeedback(earned === q.maxScore, earned, q.maxScore, q.explanation);
+            } 
+            else if (q.type === 'tf_table') {
+                for (let i = 0; i < q.rows.length; i++) {
+                    if (gameState.tfSelections[i] === undefined) {
+                        showInlineAlert("Pilih Benar atau Salah untuk semua baris!");
+                        return;
+                    }
+                }
+                gameState.answeredCurrent = true;
+                document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+                let earned = 0;
+                q.rows.forEach((row, i) => {
+                    document.getElementById(`tf-btn-${i}-true`).disabled = true;
+                    document.getElementById(`tf-btn-${i}-false`).disabled = true;
+                    const rowEl = document.getElementById(`tf-row-${i}`);
+                    if (gameState.tfSelections[i] === row.correct) {
+                        earned++;
+                        rowEl.classList.add('border-emerald-400', 'bg-emerald-950/60');
+                    } else {
+                        rowEl.classList.add('border-rose-400', 'bg-rose-950/60');
+                    }
+                });
+
+                handleScoreAndFeedback(earned === q.maxScore, earned, q.maxScore, q.explanation);
+            }
+            else if (q.type === 'match') {
+                for (let i = 0; i < q.pairs.length; i++) {
+                    if (gameState.matchingSelections[i] === undefined || gameState.matchingSelections[i] === null) {
+                        showInlineAlert("Lengkapi semua pasangan terlebih dahulu!");
+                        return;
+                    }
+                }
+                gameState.answeredCurrent = true;
+                document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+                let earned = 0;
+                q.pairs.forEach((_, idx) => {
+                    const sel = document.getElementById(`match-select-${idx}`);
+                    sel.disabled = true;
+                    if (gameState.matchingSelections[idx] === idx) {
+                        earned++;
+                        sel.classList.add('border-emerald-400', 'bg-emerald-950/70');
+                    } else {
+                        sel.classList.add('border-rose-400', 'bg-rose-950/70');
+                    }
+                });
+
+                handleScoreAndFeedback(earned === q.maxScore, earned, q.maxScore, q.explanation);
+            }
+            else if (q.type === 'short') {
+                const inputEl = document.getElementById('short-answer-input');
+                const val = inputEl.value.trim().toLowerCase();
+                if (!val) {
+                    showInlineAlert("Ketik jawabanmu terlebih dahulu!");
+                    return;
+                }
+                gameState.answeredCurrent = true;
+                inputEl.disabled = true;
+                document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+                const isMatch = q.acceptedKeywords.some(kw => val.includes(kw));
+                if (isMatch) {
+                    inputEl.classList.add('border-emerald-400', 'bg-emerald-950/70');
+                } else {
+                    inputEl.classList.add('border-rose-400', 'bg-rose-950/70');
+                }
+
+                handleScoreAndFeedback(
+                    isMatch,
+                    isMatch ? 1 : 0,
+                    1,
+                    `Jawaban Kunci: ${q.sampleAnswer}\n${q.explanation}`
+                );
+            }
+            else if (q.type === 'essay') {
+                const textEl = document.getElementById('essay-answer-input');
+                const val = textEl.value.trim().toLowerCase();
+                if (val.length < 10) {
+                    showInlineAlert("Tuliskan penjelasan lebih lengkap!");
+                    return;
+                }
+                gameState.answeredCurrent = true;
+                textEl.disabled = true;
+                document.getElementById('multi-submit-wrap').classList.add('hidden');
+
+                // Penilaian otomatis berbasis rubrik kata kunci (Skor 1 - 3)
+                let matchedAspects = 0;
+                q.rubricGroups.forEach(group => {
+                    if (group.some(kw => val.includes(kw))) {
+                        matchedAspects++;
+                    }
+                });
+
+                let earned = 1;
+                if (matchedAspects >= 2 && val.length >= 35) {
+                    earned = 3;
+                } else if (matchedAspects >= 1 && val.length >= 20) {
+                    earned = 2;
+                }
+
+                textEl.classList.add(earned >= 2 ? 'border-emerald-400' : 'border-amber-400');
+                handleScoreAndFeedback(earned >= 2, earned, 3, q.explanation);
+            }
+        }
+
+        function showInlineAlert(msg) {
+            const btn = document.getElementById('btn-submit-multi');
+            const origText = btn.innerHTML;
+            btn.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`;
+            btn.classList.add('bg-rose-500', 'text-white', 'animate-shake');
+            setTimeout(() => {
+                btn.innerHTML = origText;
+                btn.classList.remove('bg-rose-500', 'text-white', 'animate-shake');
+            }, 1600);
+        }
+
+        function handleScoreAndFeedback(isSuccess, pointsEarned, maxQScore, explanation) {
+            const fbBox = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDesc = document.getElementById('feedback-desc');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-400', 'bg-rose-950/90', 'border-rose-400');
+
+            if (isSuccess) {
+                playSound('correct');
+                gameState.score += pointsEarned;
+                gameState.stageScores[gameState.currentStageIdx] += pointsEarned;
+                fbBox.classList.add('bg-emerald-950/90', 'border-emerald-400');
+                fbIcon.textContent = '🌟';
+                fbTitle.textContent = `Luar Biasa! (+${pointsEarned}/${maxQScore} Poin)`;
+                fbTitle.className = 'font-bold text-base mb-1 text-emerald-300';
+            } else {
+                playSound('wrong');
+                if (pointsEarned > 0) {
+                    gameState.score += pointsEarned;
+                    gameState.stageScores[gameState.currentStageIdx] += pointsEarned;
+                }
+                if (gameState.lives > 1) {
+                    gameState.lives -= 1;
+                } else {
+                    gameState.lives = 1;
+                }
+                fbBox.classList.add('bg-rose-950/90', 'border-rose-400');
+                fbIcon.textContent = '💡';
+                fbTitle.textContent = pointsEarned > 0 ? `Sebagian Tepat! (+${pointsEarned}/${maxQScore} Poin)` : `Belum Tepat (0/${maxQScore} Poin)`;
+                fbTitle.className = 'font-bold text-base mb-1 text-rose-300';
+            }
+
+            updateHeaderStats();
+            fbDesc.textContent = explanation;
+
+            const stage = STAGES[gameState.currentStageIdx];
+            const btnNext = document.getElementById('btn-next-q');
+            if (gameState.currentQuestionIdx + 1 >= stage.questions.length) {
+                btnNext.innerHTML = `Selesaikan Pos <i class="fas fa-flag-checkered ml-1"></i>`;
+            } else {
+                btnNext.innerHTML = `Soal Berikutnya <i class="fas fa-arrow-right ml-1"></i>`;
+            }
+        }
+
+        // Toggle Pilihan Ganda Kompleks
+        function toggleMultiOption(idx) {
+            if (gameState.answeredCurrent) return;
+            playSound('click');
+            const pos = gameState.selectedMulti.indexOf(idx);
+            const btn = document.getElementById(`multi-btn-${idx}`);
+            const box = document.getElementById(`multi-check-${idx}`);
+
+            if (pos === -1) {
+                gameState.selectedMulti.push(idx);
+                btn.classList.add('border-amber-400', 'bg-amber-950/40');
+                box.classList.add('bg-amber-400', 'text-slate-950');
+                box.classList.remove('text-transparent');
+            } else {
+                gameState.selectedMulti.splice(pos, 1);
+                btn.classList.remove('border-amber-400', 'bg-amber-950/40');
+                box.classList.remove('bg-amber-400', 'text-slate-950');
+                box.classList.add('text-transparent');
+            }
+        }
+
+        function updateMatchSelect(leftIdx, val) {
+            playSound('click');
+            gameState.matchingSelections[leftIdx] = val === "" ? null : parseInt(val);
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            const stage = STAGES[gameState.currentStageIdx];
+            if (gameState.currentQuestionIdx + 1 < stage.questions.length) {
+                gameState.currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                // Tandai Pos Selesai
+                gameState.completedStages[gameState.currentStageIdx] = true;
+                playSound('win');
+                
+                // Cek apakah semua pos sudah selesai
+                if (gameState.completedStages.every(Boolean)) {
+                    showFinalResult();
+                } else {
+                    renderMap();
+                    switchScreen('screen-map');
+                }
+            }
+        }
+
+        // ==========================================
+        // 6. LAYAR HASIL AKHIR & SERTIFIKAT
+        // ==========================================
+        // 6. LAYAR HASIL AKHIR & SERTIFIKAT (KONVERSI NILAI RESMI: [SKOR / 48] x 100)
+        // ==========================================
+        function showFinalResult() {
+            playSound('win');
+            const maxPoints = 48;
+            const percentage = Math.min(100, Math.round((gameState.score / maxPoints) * 100));
+
+            document.getElementById('result-player').textContent = gameState.playerName;
+            document.getElementById('final-grade').textContent = percentage;
+            document.getElementById('final-points').textContent = `${gameState.score}/${maxPoints}`;
+
+            let rank = "Perlu Bimbingan";
+            let trophy = "📜";
+            if (percentage >= 85) {
+                rank = "Sangat Baik (Mahir)";
+                trophy = "🏆";
+            } else if (percentage >= 70) {
+                rank = "Baik (Cakap)";
+                trophy = "🥇";
+            } else {
+                rank = "Perlu Bimbingan";
+                trophy = "🎖️";
+            }
+
+            document.getElementById('final-rank').textContent = rank;
+            document.getElementById('result-trophy').textContent = trophy;
+
+            // Rekap per Bab sesuai maksimal skor masing-masing pos (13 + 11 + 9 + 15 = 48)
+            const recapContainer = document.getElementById('chapter-recap');
+            recapContainer.innerHTML = '';
+
+            STAGES.forEach((st, i) => {
+                const box = document.createElement('div');
+                box.className = 'bg-slate-900/80 border border-amber-500/40 rounded-xl p-3';
+                box.innerHTML = `
+                    <span class="text-[11px] font-bold text-amber-400 block">${st.code}</span>
+                    <span class="text-xs text-slate-200 font-semibold line-clamp-1 mb-1">${st.subtitle}</span>
+                    <span class="font-game text-base font-bold text-emerald-300">${gameState.stageScores[i]} / ${st.maxPoints} Poin</span>
+                `;
+                recapContainer.appendChild(box);
+            });
+
+            switchScreen('screen-result');
+        }
+
+        function resetFullGame() {
+            playSound('click');
+            gameState.score = 0;
+            gameState.lives = 5;
+            gameState.completedStages = [false, false, false, false];
+            gameState.stageScores = [0, 0, 0, 0];
+            updateHeaderStats();
+            renderMap();
+            switchScreen('screen-map');
+        }
+    </script>
+</body>
+</html>
